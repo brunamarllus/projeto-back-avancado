@@ -20,11 +20,59 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
 
+    // CADASTRAR PRODUTO
     @Transactional
     public ProdutoResponse criarProduto(CriarProdutoRequest request) {
+
         ProdutoEntity produto = ProdutoMapper.converteParaEntidade(request);
-        produtoRepository.save(produto);
+
+        ProdutoEntity produtoSalvo = produtoRepository.save(produto);
+
+        return ProdutoMapper.converterParaResposta(produtoSalvo);
+    }
+
+    // LISTAR PRODUTOS
+    public Page<ProdutoResponse> listarProdutos(Pageable pageable) {
+
+        return produtoRepository.findAll(pageable)
+                .map(ProdutoMapper::converterParaResposta);
+    }
+
+    // BUSCAR PRODUTO POR ID
+    public ProdutoResponse buscarProdutoPorId(Long id) {
+
+        ProdutoEntity produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Produto", id));
+
         return ProdutoMapper.converterParaResposta(produto);
     }
 
+    // ATUALIZAR PRODUTO
+    @Transactional
+    public ProdutoResponse atualizarProduto(Long id, CriarProdutoRequest request) {
+
+        ProdutoEntity produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Produto", id));
+
+        produto.alterarNome(request.nome());
+        produto.alterarDescricao(request.descricao());
+        produto.atualizarPreco(request.preco());
+
+        ProdutoEntity produtoAtualizado = produtoRepository.save(produto);
+
+        return ProdutoMapper.converterParaResposta(produtoAtualizado);
+    }
+
+    // EXCLUIR PRODUTO
+    @Transactional
+    public void excluirProduto(Long id) {
+
+        ProdutoEntity produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Produto", id));
+
+        produtoRepository.delete(produto);
+    }
 }
