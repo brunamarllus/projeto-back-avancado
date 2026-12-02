@@ -5,7 +5,7 @@ import br.edu.uniesp.salgateria.pagamento.FormaPagamento;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record CriarPagamentoResponse(
+public record PagamentoResponse(
         Long id,
         Long pedidoId,
         BigDecimal valor,

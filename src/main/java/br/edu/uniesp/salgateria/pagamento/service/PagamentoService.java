@@ -1,7 +1,7 @@
 package br.edu.uniesp.salgateria.pagamento.service;
 
 import br.edu.uniesp.salgateria.pagamento.dto.CriarPagamentoRequest;
-import br.edu.uniesp.salgateria.pagamento.dto.CriarPagamentoResponse;
+import br.edu.uniesp.salgateria.pagamento.dto.PagamentoResponse;
 import br.edu.uniesp.salgateria.pagamento.entity.PagamentoEntity;
 import br.edu.uniesp.salgateria.pagamento.mapper.PagamentoMapper;
 import br.edu.uniesp.salgateria.pagamento.repository.PagamentoRepository;
@@ -21,7 +21,7 @@ public class PagamentoService {
     private final PagamentoMapper pagamentoMapper;
 
     @Transactional
-    public CriarPagamentoResponse criarPagamento(CriarPagamentoRequest request) {
+    public PagamentoResponse criarPagamento(CriarPagamentoRequest request) {
         if (request == null || request.pedidoId() == null) {
             throw new IllegalArgumentException("Os dados e o identificador do pedido são obrigatórios.");
         }
@@ -35,6 +35,14 @@ public class PagamentoService {
                 request.responsavel()
         );
         pagamentoRepository.save(pagamento);
+
+        return pagamentoMapper.paraResponse(pagamento);
+    }
+
+    @Transactional(readOnly = true)
+    public PagamentoResponse buscarPagamento(Long id) {
+        PagamentoEntity pagamento = pagamentoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pagamento", id));
 
         return pagamentoMapper.paraResponse(pagamento);
     }

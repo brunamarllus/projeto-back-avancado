@@ -3,7 +3,7 @@ package br.edu.uniesp.salgateria.pagamento.service;
 import br.edu.uniesp.salgateria.cliente.entity.ClienteEntity;
 import br.edu.uniesp.salgateria.pagamento.FormaPagamento;
 import br.edu.uniesp.salgateria.pagamento.dto.CriarPagamentoRequest;
-import br.edu.uniesp.salgateria.pagamento.dto.CriarPagamentoResponse;
+import br.edu.uniesp.salgateria.pagamento.dto.PagamentoResponse;
 import br.edu.uniesp.salgateria.pagamento.entity.PagamentoEntity;
 import br.edu.uniesp.salgateria.pagamento.mapper.PagamentoMapper;
 import br.edu.uniesp.salgateria.pagamento.repository.PagamentoRepository;
@@ -58,7 +58,7 @@ class PagamentoServiceTest {
         when(pagamentoRepository.save(any(PagamentoEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        CriarPagamentoResponse response = pagamentoService.criarPagamento(
+        PagamentoResponse response = pagamentoService.criarPagamento(
                 new CriarPagamentoRequest(1L, new BigDecimal("100.00"), FormaPagamento.PIX, "Atendente")
         );
 
@@ -67,6 +67,29 @@ class PagamentoServiceTest {
         assertThat(response.dataPagamento()).isNotNull();
         assertThat(pedido.getStatus()).isEqualTo(StatusPedido.EM_ANDAMENTO);
         verify(pagamentoRepository).save(any(PagamentoEntity.class));
+    }
+
+    @Test
+    void buscaPagamentoPeloIdentificador() {
+        PagamentoEntity pagamento = new PagamentoEntity(
+                pedido, new BigDecimal("25.00"), FormaPagamento.PIX, "Atendente"
+        );
+        when(pagamentoRepository.findById(1L)).thenReturn(Optional.of(pagamento));
+
+        PagamentoResponse response = pagamentoService.buscarPagamento(1L);
+
+        assertThat(response.valor()).isEqualByComparingTo("25.00");
+        assertThat(response.formaPagamento()).isEqualTo(FormaPagamento.PIX);
+        assertThat(response.responsavel()).isEqualTo("Atendente");
+        verify(pagamentoRepository).findById(1L);
+    }
+
+    @Test
+    void pagamentoInexistenteLancaExcecao() {
+        when(pagamentoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> pagamentoService.buscarPagamento(99L))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
     }
 
     @Test
