@@ -22,6 +22,6 @@ public class ClienteService {
         );
         clienteRepository.save(clienteEntity);
 
-        return new ClienteResponse(clienteEntity.getNome(), clienteEntity.getEmail());
+        return new ClienteResponse(clienteEntity.getId(), clienteEntity.getNome(), clienteEntity.getEmail());
     }
 }

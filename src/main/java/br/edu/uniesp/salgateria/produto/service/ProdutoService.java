@@ -65,14 +65,15 @@ public class ProdutoService {
         return ProdutoMapper.converterParaResposta(produtoAtualizado);
     }
 
-    // EXCLUIR PRODUTO
+    // INATIVAR PRODUTO (não apaga, pois ele pode estar em pedidos)
     @Transactional
-    public void excluirProduto(Long id) {
+    public void inativarProduto(Long id) {
 
         ProdutoEntity produto = produtoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Produto", id));
 
-        produtoRepository.delete(produto);
+        produto.inativar();
+        produtoRepository.save(produto);
     }
 }
